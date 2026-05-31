@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia Historia 2° Medio | Estudio Interactivo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #2b1b54, #1a3b5c);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(30, 20, 60, 0.7);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    h1, h2, h3 { text-align: center; margin-bottom: 15px; }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffe259, #ffa751);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+    .subtitle { text-align: center; color: #ccc; margin-bottom: 25px; }
+    button {
+      font-family: inherit;
+      background: rgba(60, 50, 100, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 14px 28px;
+      margin: 8px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      white-space: normal;
+      word-break: break-word;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+    .quiz-layout { display: flex; gap: 25px; align-items: flex-start; margin: 20px 0; }
+    .question-area { flex: 1; }
+    .progress-bar-container {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; margin: 15px 0; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #ffcc00, #ff9d00); border-radius: 10px; transition: width 0.4s ease;
+    }
+    .question-box {
+      background: rgba(0, 0, 0, 0.25); border-radius: 20px; padding: 25px; font-size: 1.2rem; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .option-btn {
+      background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: left; padding: 16px 20px; border-radius: 16px; font-size: 1rem; cursor: pointer;
+      transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; font-weight: 500;
+      white-space: normal; word-break: break-word; background: rgba(60, 50, 100, 0.4);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2); border-color: #ffcc00; transform: scale(1.02);
+    }
+    .option-btn .option-letter {
+      background: rgba(255,255,255,0.2); border-radius: 50%; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+    }
+    .option-btn.correct { background: #2e7d32; border-color: #4caf50; color: white; }
+    .option-btn.incorrect { background: #b71c1c; border-color: #e53935; color: white; }
+    .option-btn:disabled { cursor: default; opacity: 0.8; }
+    .progress {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; flex-wrap: wrap; gap: 10px;
+    }
+    .timer { background: rgba(0,0,0,0.4); padding: 8px 18px; border-radius: 30px; font-size: 1rem; display: flex; align-items: center; gap: 5px; }
+    .explanation {
+      background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: 16px; margin-top: 18px;
+      line-height: 1.6; font-size: 0.95rem; border-left: 5px solid #ffcc00; animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .score-final { font-size: 3rem; text-align: center; margin: 20px 0; font-weight: 700; }
+    .hidden { display: none; }
+    .review-list { max-height: 300px; overflow-y: auto; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: left; margin-top: 15px; }
+    .review-item { margin-bottom: 10px; font-size: 0.9rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .snoopy-container { width: 130px; text-align: center; flex-shrink: 0; }
+    .snoopy-avatar { font-size: 4.5rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; transition: transform 0.3s; }
+    .snoopy-avatar.happy { animation: bounce 0.5s ease; }
+    @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .speech-bubble {
+      position: relative; background: white; color: #1e3c72; border-radius: 20px; padding: 10px 14px;
+      margin-top: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3); word-break: break-word;
+    }
+    .speech-bubble::after {
+      content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      border: 12px solid transparent; border-bottom-color: white;
+    }
+    #next-btn {
+      background: linear-gradient(135deg, #ffcc00, #ff9d00); color: #1a1a2e; border: none;
+      font-weight: 700; margin-top: 18px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    #next-btn:hover { background: linear-gradient(135deg, #ffd633, #ffb347); }
+    .medal { font-size: 4rem; animation: float 2s ease-in-out infinite; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 20px 15px; border-radius: 20px; }
+      h1 { font-size: 1.8rem; }
+      .quiz-layout { flex-direction: column; gap: 15px; }
+      .snoopy-container { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; }
+      .snoopy-avatar { font-size: 2.5rem; }
+      .speech-bubble { font-size: 0.8rem; padding: 6px 10px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option-btn { padding: 12px 15px; font-size: 0.9rem; }
+      .option-btn .option-letter { width: 25px; height: 25px; font-size: 0.85rem; }
+      .question-box { padding: 15px; font-size: 1rem; }
+      .progress { font-size: 0.9rem; }
+      .timer { padding: 5px 12px; font-size: 0.9rem; }
+      button { padding: 12px 20px; font-size: 0.9rem; }
+      .menu-buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="subject-screen">
+    <h1>🏛️ Historia</h1>
+    <p class="subtitle">2° Medio · Chile</p>
+    <p style="text-align:center; margin-bottom:10px;">Elige un tema (20 preguntas aleatorias):</p>
+    <div class="menu-buttons" id="topic-buttons"></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress">
+      <span id="question-counter">Pregunta 1/20</span>
+      <span class="timer">⏳ <span id="timer-display">20s</span></span>
+      <span id="score-display">⭐ 0</span>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar" style="width: 0%;"></div></div>
+    <div class="quiz-layout">
+      <div class="question-area">
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="feedback" class="hidden explanation"></div>
+        <button id="next-btn" class="hidden" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+      <div class="snoopy-container">
+        <div class="snoopy-avatar" id="snoopy-emoji">🐶</div>
+        <div class="speech-bubble" id="snoopy-message">¡Tú puedes!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="medal" id="medal-emoji">🏅</div>
+    <h2>¡Prueba terminada!</h2>
+    <div class="score-final" id="final-score">0/20</div>
+    <p style="text-align:center" id="result-message"></p>
+    <button onclick="showReview()">📋 Revisar respuestas</button>
+    <div id="review-container" class="review-list hidden"></div>
+    <button onclick="restartGame()">🔄 Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+  var topics = [
+    {
+      name: "Chile a comienzos del siglo XX",
+      questions: [
+        { question: "¿A qué se refiere la 'cuestión social' en Chile a inicios del siglo XX?", options: ["Problemas de vivienda, salud y trabajo de sectores populares", "Conflictos limítrofes", "Reforma agraria", "Industrialización"], correct: 0, explanation: "La cuestión social alude a las precarias condiciones de vida de obreros y campesinos: hacinamiento en conventillos, falta de leyes laborales y miseria." },
+        { question: "¿Qué presidente impulsó la Constitución de 1925?", options: ["Arturo Alessandri Palma", "Carlos Ibáñez del Campo", "Pedro Aguirre Cerda", "Juan Antonio Ríos"], correct: 0, explanation: "Alessandri retornó al poder en 1925 y promovió una nueva Constitución que reemplazó la de 1833, estableciendo un régimen presidencialista." },
+        { question: "¿Quiénes eran los principales beneficiados con el auge del salitre?", options: ["Empresarios extranjeros y la élite chilena", "Obreros del norte", "Pequeños agricultores", "La Iglesia Católica"], correct: 0, explanation: "El salitre era controlado mayoritariamente por capitales ingleses y una pequeña élite nacional, mientras los trabajadores vivían en condiciones muy duras." },
+        { question: "¿Qué ocurrió en la matanza de la Escuela Santa María de Iquique en 1907?", options: ["Represión violenta a huelguistas del salitre", "Un terremoto devastador", "Un incendio provocado", "Una batalla naval con Perú"], correct: 0, explanation: "Cientos de obreros fueron asesinados por el ejército mientras exigían mejoras laborales. Es un símbolo de la lucha obrera en Chile." },
+        { question: "¿Qué actividad económica reemplazó al salitre tras la crisis de 1930?", options: ["Cobre", "Agricultura", "Ganadería", "Petróleo"], correct: 0, explanation: "Con la Gran Depresión y la invención del salitre sintético, Chile perdió su principal ingreso. El cobre pasó a ser el recurso más importante." },
+        { question: "¿En qué año se promulgó la ley de instrucción primaria obligatoria?", options: ["1920", "1900", "1930", "1880"], correct: 0, explanation: "Durante el gobierno de Juan Luis Sanfuentes se dictó esta ley, que buscaba universalizar la educación básica." },
+        { question: "¿Cómo se organizó el movimiento obrero a comienzos del siglo XX?", options: ["Sindicatos y mancomunales", "Partidos patronales", "Clubes sociales", "Cofradías religiosas"], correct: 0, explanation: "Las mancomunales y sindicatos fueron las primeras formas de organización obrera para luchar por derechos laborales." },
+        { question: "¿Qué caracterizó la crisis del parlamentarismo en Chile?", options: ["Rotativa ministerial y pugna Ejecutivo-Legislativo", "Invasión extranjera", "Falta de partidos políticos", "Monarquía"], correct: 0, explanation: "Los gobiernos parlamentarios eran inestables; los gabinetes duraban pocos meses debido a la constante censura del Congreso." },
+        { question: "¿Qué ciudad fue devastada por el terremoto de 1906?", options: ["Valparaíso", "Santiago", "Concepción", "Iquique"], correct: 0, explanation: "El terremoto del 16 de agosto de 1906 destruyó gran parte de Valparaíso, causando miles de muertos." },
+        { question: "¿Quién fue Luis Emilio Recabarren?", options: ["Líder obrero y fundador del Partido Comunista", "Presidente de Chile", "Escritor modernista", "Militar"], correct: 0, explanation: "Principal impulsor del movimiento obrero chileno. Fundó el Partido Obrero Socialista en 1912, que luego se convertiría en el Partido Comunista." },
+        { question: "¿Qué eran los conventillos?", options: ["Viviendas colectivas precarias", "Escuelas públicas", "Hospitales", "Iglesias"], correct: 0, explanation: "Eran casas antiguas subdivididas en pequeñas habitaciones donde vivían hacinadas las familias obreras en las ciudades." },
+        { question: "¿En qué año se firmó el tratado de paz definitivo con Bolivia?", options: ["1904", "1884", "1929", "1871"], correct: 0, explanation: "El Tratado de Paz y Amistad de 1904 fijó los límites definitivos entre Chile y Bolivia tras la Guerra del Pacífico." },
+        { question: "¿Cuál era la principal causa de mortalidad entre los sectores populares?", options: ["Enfermedades infecciosas y desnutrición", "Accidentes mineros", "Guerras civiles", "Suicidios"], correct: 0, explanation: "La falta de salubridad, agua potable y alimentación provocaba alta mortalidad, especialmente infantil." },
+        { question: "¿Qué fue el 'ruido de sables' de 1924?", options: ["Presión militar para reformas sociales", "Celebración patria", "Combate naval", "Terremoto"], correct: 0, explanation: "Militares jóvenes protestaron en el Congreso exigiendo la aprobación de leyes sociales, marcando la intervención militar en política." },
+        { question: "¿En qué año se dictó la ley de descanso dominical?", options: ["1907", "1924", "1931", "1891"], correct: 0, explanation: "Fue una de las primeras conquistas laborales, estableciendo el día domingo como descanso obligatorio." },
+        { question: "¿Cuándo se celebró el Centenario de Chile?", options: ["1910", "1900", "1920", "1918"], correct: 0, explanation: "En 1910 se conmemoraron 100 años desde la Primera Junta Nacional de Gobierno. Se realizaron grandes obras públicas." },
+        { question: "¿Qué originó la crisis de la industria salitrera?", options: ["La invención del salitre sintético", "El agotamiento de las minas", "Una guerra civil", "Inundaciones"], correct: 0, explanation: "Durante la Primera Guerra Mundial, Alemania desarrolló salitre sintético, provocando la caída de la demanda del salitre natural chileno." },
+        { question: "¿Por qué perdió importancia el puerto de Valparaíso a inicios del siglo XX?", options: ["Por la apertura del Canal de Panamá en 1914", "Por el ferrocarril trasandino", "Por el surgimiento de San Antonio", "Por un terremoto"], correct: 0, explanation: "El Canal de Panamá cambió las rutas comerciales marítimas, disminuyendo el tráfico por Valparaíso." },
+        { question: "¿En qué año se fundó la FECH (Federación de Estudiantes de Chile)?", options: ["1906", "1920", "1918", "1930"], correct: 0, explanation: "La FECH fue una de las primeras organizaciones estudiantiles de América Latina, con un rol activo en la vida política." },
+        { question: "¿Qué partido representaba principalmente a la clase media emergente?", options: ["Partido Radical", "Conservador", "Liberal", "Comunista"], correct: 0, explanation: "El Partido Radical impulsó reformas laicas, democratización y mayor participación de la clase media en el poder." },
+        { question: "¿Cuándo se promulgó la ley de matrimonio civil en Chile?", options: ["1884", "1925", "1900", "1833"], correct: 0, explanation: "Quitó el control exclusivo de la Iglesia sobre el matrimonio, permitiendo el matrimonio ante el Estado." },
+        { question: "¿Qué fue la 'Semana de Mayo' de 1919 en Santiago?", options: ["Protestas populares por el alza del costo de la vida", "Celebración patria", "Congreso científico", "Festival artístico"], correct: 0, explanation: "Movilización social producto del descontento por la inflación y las malas condiciones de vida." },
+        { question: "¿Qué promovió la Ley de instrucción primaria obligatoria de 1920?", options: ["Universalizar la educación básica", "Crear universidades", "Privatizar la educación", "Reducir el presupuesto educativo"], correct: 0, explanation: "Buscaba que todos los niños asistieran al menos a la escuela primaria, combatiendo el analfabetismo." },
+        { question: "¿Qué fue la 'Liga de las Damas Patriotas'?", options: ["Organización femenina conservadora", "Partido político de izquierda", "Movimiento obrero", "Club deportivo"], correct: 0, explanation: "Participación política de mujeres de élite que apoyaban causas conservadoras." },
+        { question: "¿Qué ocurrió en el primer censo del siglo XX realizado en 1907?", options: ["Mostró un importante crecimiento poblacional", "Registró una disminución de habitantes", "Fue el último censo del siglo", "No se realizó por falta de recursos"], correct: 0, explanation: "El censo de 1907 reveló un aumento significativo de la población, especialmente en zonas urbanas." },
+        { question: "¿Cuándo se fundó el primer Partido Comunista de Chile?", options: ["1922", "1912", "1930", "1900"], correct: 0, explanation: "A partir del Partido Obrero Socialista fundado por Recabarren, se transformó en el Partido Comunista en 1922." },
+        { question: "¿Qué fue el sistema de inquilinaje?", options: ["Campesinos trabajaban la tierra a cambio de un lugar para vivir", "Un sistema bancario", "Una forma de gobierno", "Un tipo de industria"], correct: 0, explanation: "Predominaba en las zonas rurales; los inquilinos vivían en el fundo y trabajaban para el patrón en condiciones de dependencia." },
+        { question: "¿Qué impacto tuvo la Primera Guerra Mundial en Chile?", options: ["Aumento de la demanda de salitre, luego caída abrupta", "Ningún impacto significativo", "Invasión extranjera", "Revolución industrial"], correct: 0, explanation: "Inicialmente aumentó la demanda de salitre para explosivos, pero luego la invención del salitre sintético provocó la crisis." },
+        { question: "¿Qué medio de entretención masiva surgió en Chile a inicios del siglo XX?", options: ["Cine y fútbol", "Televisión", "Internet", "Videojuegos"], correct: 0, explanation: "El cine mudo y el fútbol se popularizaron como formas de entretención de masas." },
+        { question: "¿Qué sector social protagonizó el 'despertar' político a comienzos del siglo XX?", options: ["La clase obrera y la clase media", "La aristocracia terrateniente", "Los militares exclusivamente", "El clero"], correct: 0, explanation: "Tanto obreros como empleados y profesionales de clase media comenzaron a exigir derechos y participación política." }
+      ]
+    },
+    {
+      name: "Crisis del parlamentarismo y nueva Constitución",
+      questions: [
+        { question: "¿Qué sistema de gobierno estableció la Constitución de 1925?", options: ["Presidencialismo", "Parlamentarismo", "Monarquía", "Federalismo"], correct: 0, explanation: "Se fortaleció el poder del Presidente de la República, terminando con el régimen parlamentario que regía desde 1891." },
+        { question: "¿Qué fue la 'cuestión del sacristán'?", options: ["Conflicto entre Iglesia y Estado por nombramientos eclesiásticos", "Disputa limítrofe", "Reforma educacional", "Huelga minera"], correct: 0, explanation: "Un desacuerdo sobre quién tenía la potestad de nombrar sacristanes generó un conflicto mayor entre el Estado y la Iglesia." },
+        { question: "¿En qué año se aprobó el voto femenino municipal en Chile?", options: ["1934", "1949", "1920", "1915"], correct: 0, explanation: "Primer paso hacia la participación política femenina, permitiendo que las mujeres votaran en elecciones locales." },
+        { question: "¿Cómo se caracterizó el gobierno de Carlos Ibáñez del Campo (1927-1931)?", options: ["Represión política y modernización del Estado", "Democracia plena", "Gobierno parlamentario", "Descentralización"], correct: 0, explanation: "Fue un gobierno autoritario que impulsó obras públicas y reorganizó el aparato estatal, pero persiguió opositores." },
+        { question: "¿Qué consecuencias tuvo la crisis del salitre en 1930?", options: ["Desempleo masivo y migraciones internas", "Auge económico", "Independencia de Bolivia", "Guerra civil"], correct: 0, explanation: "El colapso de la principal industria dejó miles de cesantes, quienes migraron hacia las ciudades en busca de trabajo." },
+        { question: "¿Qué fue la Liga de Acción Cívica?", options: ["Grupo nacionalista de derecha que apoyó a Ibáñez", "Sindicato obrero", "Partido feminista", "Club literario"], correct: 0, explanation: "Organización que respaldó el gobierno de Ibáñez, compuesta principalmente por sectores conservadores y nacionalistas." },
+        { question: "¿Qué problema limítrofe resolvió el Tratado de Lima de 1929?", options: ["La cuestión de Tacna y Arica con Perú", "Límites con Argentina", "Deuda externa", "Conflicto mapuche"], correct: 0, explanation: "Acuerdo con Perú que dividió el territorio en disputa: Tacna para Perú y Arica para Chile." },
+        { question: "¿Cuándo obtuvo la Universidad de Chile su autonomía?", options: ["1927", "1842", "1910", "1931"], correct: 0, explanation: "Se separó del poder político, permitiendo su independencia académica y administrativa." },
+        { question: "¿Qué fueron los 'sucesos de Ranquil' en 1934?", options: ["Levantamiento campesino y mapuche por tierras", "Terremoto", "Incendio forestal", "Descubrimiento minero"], correct: 0, explanation: "Conflicto en el sur de Chile donde campesinos y comunidades mapuches se rebelaron por la tenencia de tierras, siendo duramente reprimidos." },
+        { question: "¿Quién fue Marmaduke Grove?", options: ["Militar socialista que lideró la República Socialista de 1932", "Presidente radical", "Cantante popular", "Escritor"], correct: 0, explanation: "Lideró un breve gobierno socialista en 1932, que duró solo 12 días pero dejó una huella en la política chilena." },
+        { question: "¿Cómo terminó el primer gobierno de Arturo Alessandri Palma?", options: ["Con un golpe militar en 1924", "Por renuncia voluntaria", "Por muerte natural", "Por plebiscito"], correct: 0, explanation: "La presión militar conocida como 'ruido de sables' forzó la renuncia de Alessandri en 1924." },
+        { question: "¿Cuándo se creó Carabineros de Chile?", options: ["1927", "1900", "1918", "1939"], correct: 0, explanation: "Durante el gobierno de Ibáñez se fusionaron diversas policías fiscales en una sola institución: Carabineros." },
+        { question: "¿Qué estableció la separación Iglesia-Estado?", options: ["La Constitución de 1925", "La ley de 1884", "El Concilio Vaticano", "La Guerra Civil de 1891"], correct: 0, explanation: "La Constitución de 1925 consagró la separación formal entre la Iglesia Católica y el Estado de Chile." },
+        { question: "¿Por qué se caracterizó el período parlamentario (1891-1925)?", options: ["Predominio del Congreso sobre el Ejecutivo", "Dictadura presidencial", "Ausencia de partidos", "Estabilidad ministerial"], correct: 0, explanation: "Los presidentes tenían poco poder; el Congreso podía censurar ministros, lo que provocaba una constante rotativa de gabinetes." },
+        { question: "¿Qué efecto tuvo la Gran Depresión de 1929 en Chile?", options: ["Desplome del precio del salitre y el cobre", "Auge industrial", "Migración masiva a Argentina", "Independencia económica"], correct: 0, explanation: "Chile fue muy afectado al depender de las exportaciones de materias primas, cuyos precios cayeron drásticamente." },
+        { question: "¿Qué presidente firmó el Tratado de 1929 con Perú?", options: ["Carlos Ibáñez del Campo", "Arturo Alessandri", "Pedro Aguirre Cerda", "Emiliano Figueroa"], correct: 0, explanation: "Ibáñez, en su primer gobierno, logró cerrar el conflicto con Perú mediante este tratado." },
+        { question: "¿Qué ley permitió el voto femenino en elecciones presidenciales?", options: ["La ley de 1949", "La ley de 1934", "La Constitución de 1925", "La ley de 1884"], correct: 0, explanation: "Durante el gobierno de Gabriel González Videla, se otorgó el derecho a voto a las mujeres en elecciones presidenciales." },
+        { question: "¿Qué fue la 'revolución de la chaqueta'?", options: ["Movimiento militar de 1925 que presionó por reformas", "Huelga textil", "Reforma universitaria", "Fiesta popular"], correct: 0, explanation: "Un grupo de militares jóvenes presionó por cambios políticos y sociales, contribuyendo al fin del parlamentarismo." },
+        { question: "¿En qué año se creó el Banco Central de Chile?", options: ["1925", "1900", "1932", "1880"], correct: 0, explanation: "Se creó para estabilizar la moneda y controlar la inflación, siguiendo las recomendaciones de la misión Kemmerer." },
+        { question: "¿Qué fue la 'Ley Maldita' de 1948?", options: ["Persiguió y proscribió al Partido Comunista", "Reforma agraria", "Ley de educación", "Código civil"], correct: 0, explanation: "Conocida como Ley de Defensa de la Democracia, proscribió al Partido Comunista y persiguió a sus militantes." },
+        { question: "¿Qué problema económico persistió durante los gobiernos radicales?", options: ["Inflación", "Superávit fiscal", "Estabilidad monetaria", "Bajo consumo"], correct: 0, explanation: "La emisión monetaria para financiar el gasto público provocó una inflación constante." },
+        { question: "¿Qué fue la 'Asamblea Obrera de Alimentación Nacional'?", options: ["Organización que protestó por el alza del costo de la vida", "Un partido político", "Un sindicato patronal", "Una empresa estatal"], correct: 0, explanation: "Surgió como respuesta a la inflación y la carestía de alimentos, exigiendo medidas al gobierno." },
+        { question: "¿Quién fue el primer presidente del Frente Popular?", options: ["Pedro Aguirre Cerda", "Juan Antonio Ríos", "Marmaduke Grove", "Salvador Allende"], correct: 0, explanation: "Electo en 1938, representó una coalición de centro-izquierda que impulsó la industrialización del país." },
+        { question: "¿Qué fue la República Socialista de 1932?", options: ["Un breve gobierno socialista liderado por Grove", "El primer gobierno comunista de América", "Una monarquía temporal", "Una dictadura militar"], correct: 0, explanation: "Duró solo 12 días y fue liderada por Marmaduke Grove. Intentó implementar reformas socialistas, pero fue derrocada." },
+        { question: "¿Qué institución se creó para controlar el gasto público?", options: ["La Contraloría General de la República", "El Banco Central", "El Ministerio de Hacienda", "La Tesorería"], correct: 0, explanation: "Creada en 1927, su función es fiscalizar el uso de los recursos públicos." },
+        { question: "¿Cómo afectó la crisis de 1929 a los trabajadores chilenos?", options: ["Aumentó el desempleo y la pobreza", "Mejoraron sus condiciones laborales", "No tuvo efectos", "Aumentaron los salarios"], correct: 0, explanation: "La paralización de las exportaciones dejó a miles de obreros sin trabajo, agravando la cuestión social." },
+        { question: "¿Qué reforma electoral se implementó en el período?", options: ["Voto secreto y cédula única", "Voto cantado", "Voto por correo", "Voto electrónico"], correct: 0, explanation: "Se introdujo el voto secreto para garantizar la libertad de los electores." },
+        { question: "¿Qué caracterizó al gobierno de Emiliano Figueroa Larraín (1925-1927)?", options: ["Fue un gobierno débil, con fuerte influencia de Ibáñez", "Una dictadura personalista", "Un gobierno de izquierda", "Un período de guerra"], correct: 0, explanation: "Ibáñez, como ministro, concentró el poder real, mientras Figueroa tenía un rol más protocolar." },
+        { question: "¿Qué fue la 'marcha de los patitos'?", options: ["Protesta de mujeres por el alza de precios", "Fiesta popular", "Desfile militar", "Campaña presidencial"], correct: 0, explanation: "Movilización femenina en 1947 contra la inflación y la carestía de la vida." },
+        { question: "¿Qué país apoyó inicialmente a Chile en la industrialización?", options: ["Estados Unidos, con créditos", "La Unión Soviética", "Inglaterra, con inversiones", "Alemania, con maquinaria"], correct: 0, explanation: "A través de créditos y asistencia técnica, Estados Unidos apoyó la industrialización chilena en el contexto de la posguerra." }
+      ]
+    },
+    {
+      name: "Gobiernos Radicales (1938-1952)",
+      questions: [
+        { question: "¿Qué presidente radical gobernó entre 1938 y 1941?", options: ["Pedro Aguirre Cerda", "Juan Antonio Ríos", "Gabriel González Videla", "Arturo Alessandri Palma"], correct: 0, explanation: "Aguirre Cerda fue el primer presidente del Frente Popular, una coalición de centro-izquierda." },
+        { question: "¿Qué institución clave se creó en 1939 para el desarrollo industrial?", options: ["CORFO", "ENAP", "CAP", "Banco Central"], correct: 0, explanation: "La Corporación de Fomento de la Producción (CORFO) impulsó la industrialización del país." },
+        { question: "¿Qué lema identificó a Pedro Aguirre Cerda?", options: ["Gobernar es educar", "Orden y progreso", "Chile para todos", "Patria o muerte"], correct: 0, explanation: "Aguirre Cerda dio gran importancia a la educación, construyendo numerosas escuelas." },
+        { question: "¿Qué tragedia natural impulsó la creación de la CORFO?", options: ["El terremoto de Chillán de 1939", "El terremoto de Valparaíso de 1906", "La sequía de 1940", "El maremoto de 1960"], correct: 0, explanation: "La devastación causada por el terremoto de Chillán llevó al gobierno a crear un organismo que impulsara la reconstrucción y el desarrollo." },
+        { question: "¿Qué modelo económico impulsaron los gobiernos radicales?", options: ["Industrialización sustitutiva de importaciones (ISI)", "Privatización de empresas", "Apertura total al mercado", "Desindustrialización"], correct: 0, explanation: "Buscaba producir localmente bienes que antes se importaban, protegiendo la industria nacional." },
+        { question: "¿Cuándo se logró el voto femenino pleno en Chile?", options: ["1949", "1934", "1915", "1952"], correct: 0, explanation: "Durante el gobierno de Gabriel González Videla, las mujeres obtuvieron el derecho a votar en todas las elecciones." },
+        { question: "¿Qué polémica ley promulgó González Videla en 1948?", options: ["Ley de Defensa de la Democracia (Ley Maldita)", "Ley de Reforma Agraria", "Ley de Nacionalización del Cobre", "Ley de Educación Obligatoria"], correct: 0, explanation: "Proscribió al Partido Comunista y persiguió a sus militantes, en un giro anticomunista de su gobierno." },
+        { question: "¿Qué universidad estatal se fundó en 1947?", options: ["Universidad Técnica del Estado", "Universidad Católica", "Universidad de Concepción", "Universidad Austral"], correct: 0, explanation: "Orientada a la formación técnica, fue creada para apoyar el desarrollo industrial del país." },
+        { question: "¿Qué partidos integraron el Frente Popular?", options: ["Radicales, socialistas y comunistas", "Conservadores y liberales", "Militares y empresarios", "Falange y conservadores"], correct: 0, explanation: "Fue una alianza de centro-izquierda que gobernó Chile entre 1938 y 1941." },
+        { question: "¿En qué año se creó la Empresa Nacional del Petróleo (ENAP)?", options: ["1950", "1939", "1925", "1945"], correct: 0, explanation: "ENAP se creó para explorar y explotar los recursos petroleros del país." },
+        { question: "¿Qué problema económico fue constante durante los gobiernos radicales?", options: ["Inflación", "Superávit fiscal", "Estabilidad del cobre", "Bajo consumo"], correct: 0, explanation: "La emisión monetaria para financiar el gasto público provocó una inflación persistente." },
+        { question: "¿Qué presidente radical falleció en el cargo?", options: ["Pedro Aguirre Cerda", "Juan Antonio Ríos", "Gabriel González Videla", "Ninguno"], correct: 0, explanation: "Aguirre Cerda murió en 1941 a causa de una tuberculosis, sin terminar su mandato." },
+        { question: "¿Qué fenómeno social siguió presente durante los gobiernos radicales?", options: ["Migración campo-ciudad y poblaciones callampas", "Erradicación de la pobreza", "Pleno empleo", "Ausencia de sindicatos"], correct: 0, explanation: "El crecimiento urbano desordenado generó poblaciones marginales sin servicios básicos." },
+        { question: "¿Qué postura tomó Chile en la Segunda Guerra Mundial?", options: ["Rompió relaciones con los países del Eje en 1943", "Se mantuvo neutral", "Se alió con Alemania", "Declaró la guerra a Estados Unidos"], correct: 0, explanation: "En 1943, Chile rompió relaciones diplomáticas con Alemania, Italia y Japón, alineándose con los Aliados." },
+        { question: "¿Qué empresa siderúrgica se creó en 1946?", options: ["Compañía de Aceros del Pacífico (CAP)", "ENAP", "CORFO", "ENDESA"], correct: 0, explanation: "CAP fue fundamental para la industria del acero en Chile, apoyando la industrialización." },
+        { question: "¿A qué partido pertenecía Pablo Neruda, cónsul y poeta?", options: ["Comunista", "Radical", "Socialista", "Conservador"], correct: 0, explanation: "Neruda fue militante comunista y su compromiso político marcó parte de su obra y vida diplomática." },
+        { question: "¿Con qué apoyos contó inicialmente González Videla?", options: ["Con los comunistas, a quienes luego proscribió", "Con los conservadores", "Con los liberales", "Con la Falange"], correct: 0, explanation: "Fue electo con el apoyo del Partido Comunista, pero luego dio un giro y los persiguió." },
+        { question: "¿Qué fue la 'marcha de los patitos'?", options: ["Protesta femenina por el alza de precios", "Fiesta popular", "Desfile militar", "Campaña presidencial"], correct: 0, explanation: "Movilización de mujeres en 1947 contra la inflación y la carestía de la vida." },
+        { question: "¿Qué buscaba el modelo ISI?", options: ["Producir localmente bienes antes importados", "Exportar materias primas sin procesar", "Privatizar empresas estatales", "Reducir aranceles a cero"], correct: 0, explanation: "ISI (Industrialización por Sustitución de Importaciones) buscaba desarrollar la industria nacional." },
+        { question: "¿En qué década la población urbana superó a la rural en Chile?", options: ["Década de 1940", "Década de 1920", "Década de 1910", "Década de 1960"], correct: 0, explanation: "El proceso de urbanización se aceleró con la migración campo-ciudad." },
+        { question: "¿Qué político radical sucedió a Aguirre Cerda?", options: ["Juan Antonio Ríos", "Gabriel González Videla", "Arturo Alessandri", "Marmaduke Grove"], correct: 0, explanation: "Ríos continuó con la política de industrialización y mantuvo la alianza del Frente Popular." },
+        { question: "¿Qué fue la COVENSA?", options: ["Organismo estatal para comercializar salitre", "Empresa privada inglesa", "Sindicato obrero", "Banco internacional"], correct: 0, explanation: "La Corporación de Ventas del Salitre y Yodo controló la exportación de estos productos." },
+        { question: "¿Qué gremio agrupaba a los empresarios mineros?", options: ["SONAMI", "CORFO", "ENAP", "CAP"], correct: 0, explanation: "La Sociedad Nacional de Minería representó los intereses de los grandes empresarios del sector." },
+        { question: "¿Qué periódico estaba vinculado al Partido Comunista?", options: ["El Siglo", "El Mercurio", "La Tercera", "Las Últimas Noticias"], correct: 0, explanation: "El Siglo fue un importante medio de comunicación de la izquierda chilena." },
+        { question: "¿Qué provocó el fin del Frente Popular?", options: ["Tensiones entre comunistas y socialistas", "Un golpe militar", "Una invasión extranjera", "Un desastre natural"], correct: 0, explanation: "Disputas internas entre los partidos de la coalición llevaron a su ruptura." },
+        { question: "¿Qué presidente radical gobernó durante la Guerra Fría?", options: ["Gabriel González Videla", "Pedro Aguirre Cerda", "Juan Antonio Ríos", "Arturo Alessandri"], correct: 0, explanation: "González Videla gobernó entre 1946 y 1952, en pleno inicio de la Guerra Fría, adoptando una postura anticomunista." },
+        { question: "¿Qué objetivo tuvo la creación de ENDESA?", options: ["Electrificar el país", "Extraer petróleo", "Fabricar acero", "Comercializar salitre"], correct: 0, explanation: "La Empresa Nacional de Electricidad S.A. se creó para expandir la red eléctrica nacional." },
+        { question: "¿Qué enseñanza dejó el terremoto de Chillán de 1939?", options: ["La necesidad de planificación y reconstrucción estatal", "La superioridad de la construcción privada", "La inutilidad de la ayuda estatal", "La necesidad de aislar la zona afectada"], correct: 0, explanation: "La magnitud de la tragedia impulsó la creación de CORFO y una mayor intervención del Estado en la economía." },
+        { question: "¿Qué caracterizó la política educacional de los gobiernos radicales?", options: ["Expansión de la cobertura escolar", "Reducción del presupuesto educativo", "Privatización de la educación", "Eliminación de la educación técnica"], correct: 0, explanation: "Se construyeron numerosas escuelas y liceos, y se impulsó la educación técnica." },
+        { question: "¿Cómo terminó el período de los gobiernos radicales?", options: ["Con la elección de Carlos Ibáñez del Campo en 1952", "Con un golpe militar", "Con una revolución", "Con la renuncia de González Videla"], correct: 0, explanation: "El descontento con los partidos tradicionales llevó a la elección de Ibáñez, un independiente." }
+      ]
+    },
+    {
+      name: "Chile en la Segunda Guerra Mundial y Posguerra",
+      questions: [
+        { question: "¿Qué posición adoptó Chile al inicio de la Segunda Guerra Mundial?", options: ["Neutralidad", "Beligerancia a favor de los Aliados", "Apoyo al Eje", "Declaración de guerra inmediata"], correct: 0, explanation: "Chile inicialmente se declaró neutral, como la mayoría de los países latinoamericanos." },
+        { question: "¿Cuándo rompió Chile relaciones con los países del Eje?", options: ["1943", "1939", "1941", "1945"], correct: 0, explanation: "Presionado por Estados Unidos y el curso de la guerra, Chile rompió con Alemania, Italia y Japón en enero de 1943." },
+        { question: "¿Qué impacto económico tuvo la Segunda Guerra Mundial en Chile?", options: ["Aumento de la demanda de materias primas", "Colapso económico total", "Aislamiento comercial absoluto", "Invasión de capitales alemanes"], correct: 0, explanation: "La guerra incrementó la demanda de cobre, salitre y otros minerales estratégicos." },
+        { question: "¿Qué fue el programa 'Lend-Lease' para Chile?", options: ["Asistencia militar y económica de Estados Unidos", "Un tratado con Alemania", "Un plan de industrialización soviético", "Un programa de intercambio cultural"], correct: 0, explanation: "A través de este programa, Chile recibió equipos militares y créditos para desarrollo." },
+        { question: "¿Qué presidente chileno gobernó durante la mayor parte de la Segunda Guerra Mundial?", options: ["Juan Antonio Ríos", "Pedro Aguirre Cerda", "Gabriel González Videla", "Carlos Ibáñez"], correct: 0, explanation: "Ríos asumió en 1942 y gobernó hasta 1946, conduciendo al país durante la guerra." },
+        { question: "¿Qué significó la ruptura con el Eje para la comunidad alemana en Chile?", options: ["Vigilancia y restricciones para ciudadanos alemanes", "Expulsión masiva inmediata", "Ningún cambio", "Privilegios especiales"], correct: 0, explanation: "Ciudadanos alemanes fueron vigilados y algunos considerados sospechosos, aunque no hubo persecución masiva." },
+        { question: "¿Cómo contribuyó Chile al esfuerzo aliado?", options: ["Suministrando materias primas estratégicas", "Enviando tropas", "Declarando la guerra en 1939", "Apoyando diplomáticamente al Eje"], correct: 0, explanation: "El principal aporte fue económico, proveyendo cobre y otros minerales necesarios para la industria bélica." },
+        { question: "¿Qué conferencia internacional marcó la posguerra?", options: ["Conferencia de San Francisco (creación de la ONU)", "Conferencia de Yalta", "Conferencia de Potsdam", "Conferencia de Bretton Woods"], correct: 0, explanation: "Chile fue uno de los 50 países fundadores de la Organización de las Naciones Unidas en 1945." },
+        { question: "¿Qué político chileno tuvo un papel destacado en la creación de la ONU?", options: ["Joaquín Fernández Fernández", "Gabriel González Videla", "Pedro Aguirre Cerda", "Salvador Allende"], correct: 0, explanation: "Fernández fue canciller y representó a Chile en la Conferencia de San Francisco." },
+        { question: "¿Qué alianza militar se creó en la posguerra con participación chilena?", options: ["TIAR (Tratado Interamericano de Asistencia Recíproca)", "OTAN", "Pacto de Varsovia", "ANZUS"], correct: 0, explanation: "El TIAR se firmó en 1947 en Río de Janeiro como pacto de defensa mutua americano." },
+        { question: "¿Qué consecuencias internas tuvo el fin de la guerra para Chile?", options: ["Reajuste económico y desempleo temporal", "Boom económico permanente", "Aislamiento internacional", "Revolución socialista"], correct: 0, explanation: "La caída de la demanda bélica provocó desempleo y necesidad de reorientar la economía." },
+        { question: "¿Qué partido fue proscrito en la posguerra en Chile?", options: ["Partido Comunista", "Partido Radical", "Partido Conservador", "Partido Liberal"], correct: 0, explanation: "En 1948, la 'Ley Maldita' proscribió al Partido Comunista en el contexto de la Guerra Fría." },
+        { question: "¿Qué fue el Plan Marshall y cómo afectó a Chile?", options: ["Programa de reconstrucción europea que desvió inversiones de América Latina", "Inversión directa en Chile", "Un tratado militar", "Una alianza política"], correct: 0, explanation: "Los recursos se concentraron en Europa, reduciendo la ayuda económica a Latinoamérica." },
+        { question: "¿Qué caracterizó la política exterior chilena en la posguerra?", options: ["Alineamiento con Estados Unidos en la Guerra Fría", "Neutralidad estricta", "Alianza con la URSS", "Aislacionismo"], correct: 0, explanation: "Chile se alineó con el bloque occidental, adoptando políticas anticomunistas y recibiendo ayuda estadounidense." },
+        { question: "¿Qué organización económica se creó en 1944 con participación chilena?", options: ["Fondo Monetario Internacional (FMI)", "Banco del Sur", "CEPAL", "OPEP"], correct: 0, explanation: "Chile estuvo entre los países fundadores del FMI y el Banco Mundial en Bretton Woods." },
+        { question: "¿Qué fue la CEPAL y qué relación tiene con Chile?", options: ["Comisión Económica para América Latina, con sede en Santiago", "Un tratado comercial", "Una empresa estatal", "Un partido político"], correct: 0, explanation: "La CEPAL se estableció en Santiago en 1948, impulsando políticas de industrialización en la región." },
+        { question: "¿Qué tratado de defensa firmó Chile en 1947?", options: ["TIAR", "OTAN", "Pacto Andino", "ALALC"], correct: 0, explanation: "El Tratado Interamericano de Asistencia Recíproca comprometía a los países americanos a la defensa mutua." },
+        { question: "¿Cómo afectó la Guerra Fría a la política interna chilena?", options: ["Polarización entre izquierda y derecha", "Unidad nacional total", "Desaparición de los partidos políticos", "Aislamiento cultural"], correct: 0, explanation: "La Guerra Fría agudizó las tensiones ideológicas, culminando en la proscripción del Partido Comunista." },
+        { question: "¿Qué presidente chileno implementó una política de 'crecimiento hacia adentro'?", options: ["Gabriel González Videla", "Juan Antonio Ríos", "Pedro Aguirre Cerda", "Carlos Ibáñez"], correct: 0, explanation: "Bajo el modelo ISI, se protegía la industria nacional con aranceles y se fomentaba la producción local." },
+        { question: "¿Qué país se convirtió en el principal socio comercial de Chile en la posguerra?", options: ["Estados Unidos", "Argentina", "Inglaterra", "Alemania"], correct: 0, explanation: "Estados Unidos consolidó su influencia económica y política en Chile tras la guerra." },
+        { question: "¿Qué importancia tuvo la minería del cobre en la posguerra?", options: ["Se convirtió en la principal fuente de divisas", "Fue nacionalizada inmediatamente", "Perdió importancia frente al salitre", "Fue abandonada"], correct: 0, explanation: "El cobre reemplazó definitivamente al salitre como principal producto de exportación." },
+        { question: "¿Qué fue el 'New Deal' chileno?", options: ["Políticas sociales inspiradas en el modelo de Roosevelt", "Un nuevo partido político", "Una reforma agraria", "Un plan militar"], correct: 0, explanation: "Los gobiernos radicales implementaron políticas de bienestar social similares al New Deal estadounidense." },
+        { question: "¿Qué efecto tuvo la llegada de inmigrantes europeos tras la guerra?", options: ["Aporte cultural y económico", "Colapso del sistema de salud", "Conflictos bélicos", "Aislamiento internacional"], correct: 0, explanation: "Muchos europeos, especialmente españoles e italianos, emigraron a Chile contribuyendo al desarrollo." },
+        { question: "¿Qué fue la 'Ley de Defensa de la Democracia'?", options: ["Proscripción del Partido Comunista en 1948", "Creación de las FF.AA.", "Reforma educacional", "Código del Trabajo"], correct: 0, explanation: "Conocida como 'Ley Maldita', fue una medida anticomunista durante el gobierno de González Videla." },
+        { question: "¿Qué presidente chileno visitó la Casa Blanca en 1945?", options: ["Juan Antonio Ríos", "Pedro Aguirre Cerda", "Gabriel González Videla", "Carlos Ibáñez"], correct: 0, explanation: "Ríos fue el primer presidente chileno en visitar oficialmente Estados Unidos." },
+        { question: "¿Qué representó la creación de la USACH?", options: ["Fortalecimiento de la educación técnica estatal", "Privatización universitaria", "Eliminación de la educación pública", "Fundación de la primera universidad chilena"], correct: 0, explanation: "La Universidad de Santiago heredó la tradición de la Universidad Técnica del Estado." },
+        { question: "¿Cómo influyó la posguerra en la cultura chilena?", options: ["Influencia del cine y la música estadounidense", "Aislamiento cultural total", "Prohibición de importaciones culturales", "Nacionalismo cultural extremo"], correct: 0, explanation: "La influencia cultural estadounidense se expandió a través del cine, la música y los medios." },
+        { question: "¿Qué fue la 'cuestión de los precios' en la posguerra?", options: ["Inflación y alza del costo de vida", "Estabilidad absoluta", "Deflación", "Congelamiento eterno de precios"], correct: 0, explanation: "La inflación fue un problema crónico que afectó especialmente a los sectores populares." },
+        { question: "¿Qué tratado comercial benefició a Chile en la posguerra?", options: ["Acuerdos con Estados Unidos para la venta de cobre", "Pacto con la URSS", "Aislamiento comercial", "Ruptura con todos los mercados"], correct: 0, explanation: "Se establecieron acuerdos para asegurar la venta de cobre a Estados Unidos a precios fijos." },
+        { question: "¿Qué legado dejó la participación chilena en la Segunda Guerra Mundial?", options: ["Mayor inserción internacional y diplomática", "Aislamiento total", "Pérdida de territorios", "Ruptura con los países vecinos"], correct: 0, explanation: "Chile fortaleció sus relaciones diplomáticas y participó activamente en la creación de organismos internacionales." }
+      ]
+    }
+  ];
+
+  var currentTopic = null;
+  var selectedQuestions = [];
+  var currentQuestionIndex = 0;
+  var score = 0;
+  var timerInterval = null;
+  var timeLeft = 20;
+  var userAnswers = [];
+
+  var topicButtons = document.getElementById("topic-buttons");
+  var quizScreen = document.getElementById("quiz-screen");
+  var resultScreen = document.getElementById("result-screen");
+  var subjectScreen = document.getElementById("subject-screen");
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+  }
+
+  function renderTopics() {
+    while (topicButtons.firstChild) { topicButtons.removeChild(topicButtons.firstChild); }
+    for (var i = 0; i < topics.length; i++) {
+      var btn = document.createElement("button");
+      btn.textContent = topics[i].name;
+      btn.onclick = (function(idx) { return function() { startQuiz(idx); }; })(i);
+      topicButtons.appendChild(btn);
+    }
+  }
+
+  function startQuiz(index) {
+    currentTopic = topics[index];
+    var allQuestions = currentTopic.questions.slice();
+    shuffleArray(allQuestions);
+    selectedQuestions = allQuestions.slice(0, 20);
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    subjectScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    resultScreen.classList.add("hidden");
+    document.getElementById("snoopy-message").textContent = "¡Tú puedes!";
+    document.getElementById("snoopy-emoji").textContent = "🐶";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (currentQuestionIndex >= selectedQuestions.length) { endQuiz(); return; }
+    var q = selectedQuestions[currentQuestionIndex];
+    document.getElementById("question-text").textContent = q.question;
+    var optionsContainer = document.getElementById("options-container");
+    while (optionsContainer.firstChild) { optionsContainer.removeChild(optionsContainer.firstChild); }
+    document.getElementById("feedback").classList.add("hidden");
+    document.getElementById("next-btn").classList.add("hidden");
+
+    var letters = ["A", "B", "C", "D"];
+    var optionsData = [];
+    for (var i = 0; i < q.options.length; i++) { optionsData.push({ text: q.options[i], originalIndex: i }); }
+    shuffleArray(optionsData);
+
+    for (var pos = 0; pos < optionsData.length; pos++) {
+      var opt = optionsData[pos];
+      var btn = document.createElement("button");
+      btn.className = "option-btn";
+      var letterSpan = document.createElement("span");
+      letterSpan.className = "option-letter";
+      letterSpan.textContent = letters[pos];
+      btn.appendChild(letterSpan);
+      btn.appendChild(document.createTextNode(" " + opt.text));
+      btn.dataset.originalIndex = opt.originalIndex;
+      btn.onclick = (function(idx) { return function() { handleAnswer(idx); }; })(parseInt(opt.originalIndex));
+      optionsContainer.appendChild(btn);
+    }
+
+    document.getElementById("question-counter").textContent = "Pregunta " + (currentQuestionIndex + 1) + "/" + selectedQuestions.length;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    document.getElementById("progress-bar").style.width = ((currentQuestionIndex / selectedQuestions.length) * 100) + "%";
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 20;
+    document.getElementById("timer-display").textContent = timeLeft + "s";
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById("timer-display").textContent = timeLeft + "s";
+      if (timeLeft <= 0) { clearInterval(timerInterval); timeUp(); }
+    }, 1000);
+  }
+
+  function timeUp() {
+    var q = selectedQuestions[currentQuestionIndex];
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      if (parseInt(buttons[i].dataset.originalIndex) === q.correct) { buttons[i].classList.add("correct"); }
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    fb.innerHTML = "⏰ ¡Se acabó el tiempo!<br><strong>Respuesta correcta:</strong> " + q.options[q.correct] + "<br><em>" + q.explanation + "</em>";
+    userAnswers.push({ question: q.question, correct: false });
+    document.getElementById("next-btn").classList.remove("hidden");
+    document.getElementById("snoopy-message").textContent = "¡No te rindas!";
+  }
+
+  function handleAnswer(selectedIdx) {
+    clearInterval(timerInterval);
+    var q = selectedQuestions[currentQuestionIndex];
+    var isCorrect = (selectedIdx === q.correct);
+    if (isCorrect) score++;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      var idx = parseInt(buttons[i].dataset.originalIndex);
+      if (idx === q.correct) buttons[i].classList.add("correct");
+      if (idx === selectedIdx && !isCorrect) buttons[i].classList.add("incorrect");
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    if (isCorrect) {
+      fb.innerHTML = "✅ ¡Correcto!<br><em>" + q.explanation + "</em>";
+    } else {
+      fb.innerHTML = "❌ Incorrecto. La respuesta correcta es: <strong>" + q.options[q.correct] + "</strong><br><em>" + q.explanation + "</em>";
+    }
+    userAnswers.push({ question: q.question, correct: isCorrect });
+    document.getElementById("snoopy-message").textContent = isCorrect ? "¡Bien hecho!" : "¡Sigue intentando!";
+    document.getElementById("snoopy-emoji").textContent = isCorrect ? "🐶❤️" : "🐶💬";
+    document.getElementById("next-btn").classList.remove("hidden");
+  }
+
+  function nextQuestion() { currentQuestionIndex++; showQuestion(); }
+
+  function endQuiz() {
+    clearInterval(timerInterval);
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    document.getElementById("final-score").textContent = score + "/" + selectedQuestions.length;
+    var pct = score / selectedQuestions.length;
+    var medal, msg;
+    if (pct >= 0.9) { medal = "🏆"; msg = "¡Excelente! Eres un experto en Historia de Chile."; }
+    else if (pct >= 0.7) { medal = "🥇"; msg = "¡Muy bien! Sigue así."; }
+    else if (pct >= 0.5) { medal = "🥈"; msg = "No está mal. Repasa los errores y mejorarás."; }
+    else { medal = "📚"; msg = "Sigue practicando. ¡Cada error es aprendizaje!"; }
+    document.getElementById("medal-emoji").textContent = medal;
+    document.getElementById("result-message").textContent = msg;
+    document.getElementById("review-container").classList.add("hidden");
+    while (document.getElementById("review-container").firstChild) {
+      document.getElementById("review-container").removeChild(document.getElementById("review-container").firstChild);
+    }
+  }
+
+  function showReview() {
+    var container = document.getElementById("review-container");
+    container.classList.toggle("hidden");
+    if (!container.classList.contains("hidden")) {
+      while (container.firstChild) container.removeChild(container.firstChild);
+      for (var i = 0; i < userAnswers.length; i++) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = "<strong>" + (i+1) + ".</strong> " + userAnswers[i].question + " " + (userAnswers[i].correct ? "✅" : "❌");
+        container.appendChild(div);
+      }
+    }
+  }
+
+  function restartGame() {
+    resultScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+  }
+
+  renderTopics();
+</script>
+</body>
+</html>
